@@ -6,6 +6,8 @@ import { BrandHeader } from "@/components/BrandHeader";
 import { BrandFooter } from "@/components/BrandFooter";
 import { CartDrawer } from "@/components/CartDrawer";
 import { DemoCheckoutModal } from "@/components/DemoCheckoutModal";
+import { QuickViewModal } from "@/components/QuickViewModal";
+import { AtelierConcierge } from "@/components/AtelierConcierge";
 import { STORE } from "@/lib/store";
 import "./globals.css";
 
@@ -54,7 +56,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main>{children}</main>
           <BrandFooter />
           <CartDrawer />
+          <QuickViewModal />
           <DemoCheckoutModal />
+          <AtelierConcierge />
         </StoreProvider>
       </body>
     </html>

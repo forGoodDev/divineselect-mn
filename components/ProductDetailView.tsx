@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Check, Heart, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
+import { ArrowLeft, Calendar, Check, Heart, ShieldCheck, ShoppingBag, Sparkles, Truck } from "lucide-react";
 import { parseSpecLines, type Product } from "@/lib/catalog";
 import {
   formatMnt,
@@ -22,7 +22,7 @@ export function ProductDetailView({
   product: Product;
   related: Product[];
 }) {
-  const { addToCart, setCheckoutOpen, toggleWishlist, isWishlisted } = useStore();
+  const { addToCart, setCheckoutOpen, toggleWishlist, isWishlisted, setConciergeOpen } = useStore();
   const [activeImage, setActiveImage] = useState(0);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
@@ -134,9 +134,13 @@ export function ProductDetailView({
               )}
             </div>
 
-            <p className={`stock-dot ${stockInfo.tone}`} style={{ margin: "0 0 1.4rem", fontSize: "0.9rem" }}>
+            <p className={`stock-dot ${stockInfo.tone}`} style={{ margin: "0 0 0.5rem", fontSize: "0.9rem" }}>
               <Check size={14} style={{ display: "inline", verticalAlign: "-2px" }} />{" "}
               {stockInfo.label} (Нийт бүртгэлтэй үлдэгдэл: {product.stock} ш)
+            </p>
+            <p style={{ margin: "0 0 1.35rem", fontSize: "0.82rem", color: "var(--accent-brass)", fontWeight: 600 }}>
+              <Sparkles size={13} style={{ display: "inline", verticalAlign: "-2px" }} /> Энэ загвараас{" "}
+              +{formatMnt(Math.round(effectivePrice * 0.05))} DIVINE Privé оноо · 2+ загвар авбал -10%
             </p>
 
             {product.options.map((opt) => (
@@ -233,6 +237,14 @@ export function ProductDetailView({
                 <ShieldCheck size={17} style={{ flexShrink: 0, marginTop: "2px", color: "var(--accent-brass)" }} />
                 <span>{STORE.exchangeRule}</span>
               </div>
+              <button
+                type="button"
+                className="btn btn-outline"
+                style={{ width: "100%", minHeight: "40px", marginTop: "0.2rem" }}
+                onClick={() => setConciergeOpen(true)}
+              >
+                <Calendar size={14} /> TARA Center 1-р давхарт зүүж үзэх цаг авах / Зөвлөх
+              </button>
             </div>
           </div>
         </div>

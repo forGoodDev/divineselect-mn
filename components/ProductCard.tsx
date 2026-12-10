@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, Plus } from "lucide-react";
+import { Eye, Heart, Plus } from "lucide-react";
 import type { Product } from "@/lib/catalog";
 import {
   formatMnt,
@@ -13,7 +13,7 @@ import {
 import { useStore } from "@/context/StoreContext";
 
 export function ProductCard({ product }: { product: Product }) {
-  const { addToCart, toggleWishlist, isWishlisted } = useStore();
+  const { addToCart, toggleWishlist, isWishlisted, setQuickViewProduct } = useStore();
   const saved = isWishlisted(product.id);
   const effectivePrice = getEffectivePrice(product.price, product.salePrice);
   const discount = getDiscountPercent(product.price, product.salePrice);
@@ -69,6 +69,24 @@ export function ProductCard({ product }: { product: Product }) {
             />
           )}
         </Link>
+
+        <div className="product-hover-bar">
+          <button
+            type="button"
+            className="hover-action-btn"
+            onClick={() => setQuickViewProduct(product)}
+          >
+            <Eye size={13} /> Хурдан үзэх
+          </button>
+          <button
+            type="button"
+            className="hover-action-btn"
+            disabled={!product.inStock}
+            onClick={() => addToCart(product, null, true)}
+          >
+            <Plus size={13} /> Сагслах
+          </button>
+        </div>
       </div>
 
       <div className="product-body">

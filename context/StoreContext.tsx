@@ -33,12 +33,24 @@ interface StoreContextValue {
   cart: CartItem[];
   cartCount: number;
   cartSubtotal: number;
+  bundleDiscount: number;
+  giftWrap: boolean;
+  giftNote: string;
+  giftWrapFee: number;
+  loyaltyPointsEarned: number;
   wishlistIds: number[];
   cartOpen: boolean;
   checkoutOpen: boolean;
+  quickViewProduct: Product | null;
+  conciergeOpen: boolean;
   setCartOpen: (open: boolean) => void;
   setCheckoutOpen: (open: boolean) => void;
+  setQuickViewProduct: (product: Product | null) => void;
+  setConciergeOpen: (open: boolean) => void;
+  setGiftWrap: (enabled: boolean) => void;
+  setGiftNote: (note: string) => void;
   addToCart: (product: Product, selectedOption?: string | null, openDrawer?: boolean) => void;
+  addBundleToCart: (products: Product[]) => void;
   updateQuantity: (key: string, delta: number) => void;
   removeFromCart: (key: string) => void;
   clearCart: () => void;
@@ -49,6 +61,8 @@ interface StoreContextValue {
 const THEME_STORAGE_KEY = "divineselect-theme";
 const CART_STORAGE_KEY = "divineselect-cart";
 const WISHLIST_STORAGE_KEY = "divineselect-wishlist";
+export const FREE_GIFT_BOX_THRESHOLD = 250000;
+export const GIFT_BOX_FEE = 8000;
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
@@ -60,12 +74,36 @@ function resolveInitialTheme(): ThemeMode {
   return hour >= 6 && hour < 19 ? "day" : "night";
 }
 
+function buildCartItem(product: Product, selectedOption: string | null): CartItem {
+  const optionVal =
+    selectedOption ??
+    (product.options[0]?.values[0]
+      ? `${product.options[0].title}: ${product.options[0].values[0]}`
+      : null);
+  return {
+    key: `${product.id}::${optionVal ?? "default"}`,
+    productId: product.id,
+    name: product.name,
+    sku: product.sku,
+    image: product.images[0],
+    unitPrice: getEffectivePrice(product.price, product.salePrice),
+    originalPrice: product.price,
+    quantity: 1,
+    maxStock: product.hasInventory ? Math.max(1, product.stock) : 99,
+    selectedOption: optionVal,
+  };
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<ThemeMode>("day");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlistIds, setWishlistIds] = useState<number[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const [conciergeOpen, setConciergeOpen] = useState(false);
+  const [giftWrap, setGiftWrap] = useState(false);
+  const [giftNote, setGiftNote] = useState("");
 
   useEffect(() => {
     const raf = window.requestAnimationFrame(() => {
@@ -110,46 +148,46 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const addToCart = useCallback(
     (product: Product, selectedOption: string | null = null, openDrawer = true) => {
-      const optionVal =
-        selectedOption ??
-        (product.options[0]?.values[0]
-          ? `${product.options[0].title}: ${product.options[0].values[0]}`
-          : null);
-      const key = `${product.id}::${optionVal ?? "default"}`;
-      const unitPrice = getEffectivePrice(product.price, product.salePrice);
-      const maxStock = product.hasInventory ? Math.max(1, product.stock) : 99;
-
+      const incoming = buildCartItem(product, selectedOption);
       setCart((prev) => {
-        const existing = prev.find((item) => item.key === key);
-        let next: CartItem[];
-        if (existing) {
-          next = prev.map((item) =>
-            item.key === key
-              ? { ...item, quantity: Math.min(item.quantity + 1, item.maxStock) }
-              : item,
-          );
-        } else {
-          next = [
-            ...prev,
-            {
-              key,
-              productId: product.id,
-              name: product.name,
-              sku: product.sku,
-              image: product.images[0],
-              unitPrice,
-              originalPrice: product.price,
-              quantity: 1,
-              maxStock,
-              selectedOption: optionVal,
-            },
-          ];
+        const existing = prev.find((item) => item.key === incoming.key);
+        const next = existing
+          ? prev.map((item) =>
+              item.key === incoming.key
+                ? { ...item, quantity: Math.min(item.quantity + 1, item.maxStock) }
+                : item,
+            )
+          : [...prev, incoming];
+        persistCart(next);
+        return next;
+      });
+      if (openDrawer) setCartOpen(true);
+    },
+    [persistCart],
+  );
+
+  const addBundleToCart = useCallback(
+    (products: Product[]) => {
+      if (products.length === 0) return;
+      setCart((prev) => {
+        const next = [...prev];
+        for (const product of products) {
+          if (!product.inStock) continue;
+          const incoming = buildCartItem(product, null);
+          const idx = next.findIndex((item) => item.key === incoming.key);
+          if (idx >= 0) {
+            next[idx] = {
+              ...next[idx],
+              quantity: Math.min(next[idx].quantity + 1, next[idx].maxStock),
+            };
+          } else {
+            next.push(incoming);
+          }
         }
         persistCart(next);
         return next;
       });
-
-      if (openDrawer) setCartOpen(true);
+      setCartOpen(true);
     },
     [persistCart],
   );
@@ -184,6 +222,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const clearCart = useCallback(() => {
     setCart([]);
+    setGiftWrap(false);
+    setGiftNote("");
     persistCart([]);
   }, [persistCart]);
 
@@ -216,6 +256,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [cart],
   );
 
+  // Automatic 10% set privilege when shopping 2+ pieces (15% for 3+ pieces)
+  const bundleDiscount = useMemo(() => {
+    if (cartCount >= 3) return Math.round(cartSubtotal * 0.15);
+    if (cartCount === 2) return Math.round(cartSubtotal * 0.1);
+    return 0;
+  }, [cartCount, cartSubtotal]);
+
+  const netBeforeGift = Math.max(0, cartSubtotal - bundleDiscount);
+
+  const giftWrapFee = useMemo(() => {
+    if (!giftWrap) return 0;
+    return netBeforeGift >= FREE_GIFT_BOX_THRESHOLD ? 0 : GIFT_BOX_FEE;
+  }, [giftWrap, netBeforeGift]);
+
+  const loyaltyPointsEarned = useMemo(
+    () => Math.round(netBeforeGift * 0.05),
+    [netBeforeGift],
+  );
+
   const value = useMemo<StoreContextValue>(
     () => ({
       theme,
@@ -223,12 +282,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       cart,
       cartCount,
       cartSubtotal,
+      bundleDiscount,
+      giftWrap,
+      giftNote,
+      giftWrapFee,
+      loyaltyPointsEarned,
       wishlistIds,
       cartOpen,
       checkoutOpen,
+      quickViewProduct,
+      conciergeOpen,
       setCartOpen,
       setCheckoutOpen,
+      setQuickViewProduct,
+      setConciergeOpen,
+      setGiftWrap,
+      setGiftNote,
       addToCart,
+      addBundleToCart,
       updateQuantity,
       removeFromCart,
       clearCart,
@@ -241,10 +312,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       cart,
       cartCount,
       cartSubtotal,
+      bundleDiscount,
+      giftWrap,
+      giftNote,
+      giftWrapFee,
+      loyaltyPointsEarned,
       wishlistIds,
       cartOpen,
       checkoutOpen,
+      quickViewProduct,
+      conciergeOpen,
       addToCart,
+      addBundleToCart,
       updateQuantity,
       removeFromCart,
       clearCart,

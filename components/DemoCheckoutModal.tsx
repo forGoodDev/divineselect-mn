@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CheckCircle2, QrCode, Receipt, Store, Truck, X } from "lucide-react";
+import { CheckCircle2, QrCode, Receipt, Sparkles, Store, Truck, X } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { formatMnt, STORE } from "@/lib/store";
 
@@ -17,12 +17,26 @@ interface DemoReceipt {
   receiptType: ReceiptType;
   orgReg: string;
   total: number;
+  saved: number;
+  points: number;
+  giftNote: string;
   itemCount: number;
 }
 
 export function DemoCheckoutModal() {
-  const { cart, cartCount, cartSubtotal, checkoutOpen, setCheckoutOpen, clearCart } =
-    useStore();
+  const {
+    cart,
+    cartCount,
+    cartSubtotal,
+    bundleDiscount,
+    giftWrap,
+    giftNote,
+    giftWrapFee,
+    loyaltyPointsEarned,
+    checkoutOpen,
+    setCheckoutOpen,
+    clearCart,
+  } = useStore();
 
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
@@ -34,11 +48,12 @@ export function DemoCheckoutModal() {
 
   if (!checkoutOpen) return null;
 
+  const netSubtotal = Math.max(0, cartSubtotal - bundleDiscount);
   const shippingFee =
-    fulfillment === "pickup" || cartSubtotal >= STORE.freeDeliveryThreshold
+    fulfillment === "pickup" || netSubtotal >= STORE.freeDeliveryThreshold
       ? 0
       : STORE.deliveryFee;
-  const grandTotal = cartSubtotal + shippingFee;
+  const grandTotal = netSubtotal + shippingFee + giftWrapFee;
 
   const handleClose = () => {
     setCheckoutOpen(false);
@@ -62,6 +77,9 @@ export function DemoCheckoutModal() {
       receiptType,
       orgReg: orgReg.trim(),
       total: grandTotal,
+      saved: bundleDiscount,
+      points: loyaltyPointsEarned,
+      giftNote: giftWrap ? giftNote.trim() : "",
       itemCount: cartCount,
     });
     clearCart();
@@ -93,7 +111,7 @@ export function DemoCheckoutModal() {
             <small
               style={{
                 display: "block",
-                fontSize: "0.68rem",
+                fontSize: "0.66rem",
                 letterSpacing: "0.2em",
                 textTransform: "uppercase",
                 color: "var(--accent-brass-bright)",
@@ -101,8 +119,8 @@ export function DemoCheckoutModal() {
             >
               DEMO / СИМУЛЯЦИ · Бодит төлбөр татагдахгүй
             </small>
-            <strong className="serif" style={{ fontSize: "1.35rem" }}>
-              DIVINE Select — Захиалгын урьдчилсан шалгалт
+            <strong className="serif" style={{ fontSize: "1.38rem" }}>
+              DIVINE Select — Захиалгын баталгаажуулалт
             </strong>
           </div>
           <button
@@ -115,7 +133,7 @@ export function DemoCheckoutModal() {
               color: "var(--ink-atelier)",
               width: "36px",
               height: "36px",
-              borderRadius: "var(--radius-sm)",
+              borderRadius: "2px",
               display: "grid",
               placeItems: "center",
               cursor: "pointer",
@@ -136,7 +154,7 @@ export function DemoCheckoutModal() {
                   padding: "1rem",
                   background: "var(--bg-elevated)",
                   border: "1px solid var(--border-strong)",
-                  borderRadius: "var(--radius-sm)",
+                  borderRadius: "2px",
                 }}
               >
                 <CheckCircle2 size={28} color="var(--status-ok)" />
@@ -144,8 +162,8 @@ export function DemoCheckoutModal() {
                   <strong style={{ display: "block", fontSize: "1.05rem" }}>
                     Туршилтын захиалга үүслээ: {receipt.orderCode}
                   </strong>
-                  <span style={{ fontSize: "0.82rem", color: "var(--ink-secondary)" }}>
-                    Энэ нь QPay / eBarimt холболтын өмнөх демо симуляци юм.
+                  <span style={{ fontSize: "0.8rem", color: "var(--ink-secondary)" }}>
+                    Энэ нь QPay / eBarimt-ийн урьдчилсан демо симуляци юм.
                   </span>
                 </div>
               </div>
@@ -161,6 +179,12 @@ export function DemoCheckoutModal() {
                   <span>Хүлээн авах</span>
                   <strong>{receipt.address}</strong>
                 </div>
+                {receipt.giftNote && (
+                  <div className="pdp-spec-item">
+                    <span>Бэлгийн ил захидал</span>
+                    <strong>“{receipt.giftNote}”</strong>
+                  </div>
+                )}
                 <div className="pdp-spec-item">
                   <span>eBarimt төрөл (Демо)</span>
                   <strong>
@@ -172,6 +196,12 @@ export function DemoCheckoutModal() {
                 <div className="pdp-spec-item">
                   <span>Нийт дүн ({receipt.itemCount} ш)</span>
                   <strong>{formatMnt(receipt.total)}</strong>
+                </div>
+                <div className="pdp-spec-item">
+                  <span>DIVINE Privé оноо</span>
+                  <strong style={{ color: "var(--accent-brass)" }}>
+                    +{formatMnt(receipt.points)} оноо
+                  </strong>
                 </div>
               </div>
 
@@ -188,14 +218,14 @@ export function DemoCheckoutModal() {
                     padding: "1rem",
                     background: "var(--bg-atelier)",
                     color: "var(--ink-atelier)",
-                    borderRadius: "var(--radius-sm)",
+                    borderRadius: "2px",
                     textAlign: "center",
                   }}
                 >
-                  <QrCode size={42} color="var(--accent-brass-bright)" style={{ margin: "0 auto 0.4rem" }} />
+                  <QrCode size={40} color="var(--accent-brass-bright)" style={{ margin: "0 auto 0.4rem" }} />
                   <strong>QPay QR (Демо)</strong>
                   <p style={{ margin: "0.25rem 0 0", color: "var(--ink-atelier-muted)" }}>
-                    Live QPay нь erxes админаар холбогдоно
+                    Бүх банкны апп-аар 1 товшилтоор төлнө
                   </p>
                 </div>
                 <div
@@ -203,11 +233,11 @@ export function DemoCheckoutModal() {
                     padding: "1rem",
                     background: "var(--bg-atelier)",
                     color: "var(--ink-atelier)",
-                    borderRadius: "var(--radius-sm)",
+                    borderRadius: "2px",
                     textAlign: "center",
                   }}
                 >
-                  <Receipt size={42} color="var(--accent-brass-bright)" style={{ margin: "0 auto 0.4rem" }} />
+                  <Receipt size={40} color="var(--accent-brass-bright)" style={{ margin: "0 auto 0.4rem" }} />
                   <strong>eBarimt (Демо)</strong>
                   <p style={{ margin: "0.25rem 0 0", color: "var(--ink-atelier-muted)" }}>
                     Төлбөр баталгаажмагц автоматаар олгогдоно
@@ -221,7 +251,7 @@ export function DemoCheckoutModal() {
             </div>
           ) : cart.length === 0 ? (
             <p style={{ margin: 0, color: "var(--ink-secondary)" }}>
-              Сагсанд бүтээгдэхүүн нэмсний дараа туршилтын захиалга үүсгэнэ үү.
+              Сагсанд бүтээгдэхүүн нэмсний дараа захиалга үүсгэнэ үү.
             </p>
           ) : (
             <form onSubmit={handleSubmit} style={{ display: "grid", gap: "1rem" }}>
@@ -284,11 +314,11 @@ export function DemoCheckoutModal() {
                     padding: "0.85rem 1rem",
                     background: "var(--bg-elevated)",
                     border: "1px solid var(--border-subtle)",
-                    borderRadius: "var(--radius-sm)",
+                    borderRadius: "2px",
                     fontSize: "0.84rem",
                   }}
                 >
-                  <strong>{STORE.address}</strong> — Салбараас өөрийн биеэр авах (Хүргэлтийн төлбөр 0₮). Утас: {STORE.phone}.
+                  <strong>{STORE.address}</strong> — Салбараас өөрийн биеэр авах (Хүргэлт 0₮). Утас: {STORE.phone}.
                 </div>
               )}
 
@@ -324,16 +354,28 @@ export function DemoCheckoutModal() {
                 style={{
                   padding: "0.95rem 1rem",
                   background: "var(--bg-elevated)",
-                  borderRadius: "var(--radius-sm)",
+                  borderRadius: "2px",
                   display: "grid",
-                  gap: "0.4rem",
-                  fontSize: "0.88rem",
+                  gap: "0.38rem",
+                  fontSize: "0.86rem",
                 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <span>Бараа ({cartCount} ш)</span>
                   <span>{formatMnt(cartSubtotal)}</span>
                 </div>
+                {bundleDiscount > 0 && (
+                  <div style={{ display: "flex", justifyContent: "space-between", color: "var(--status-ok)", fontWeight: 600 }}>
+                    <span>Иж бүрдлийн хөнгөлөлт</span>
+                    <span>-{formatMnt(bundleDiscount)}</span>
+                  </div>
+                )}
+                {giftWrap && (
+                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                    <span>Хилэн бэлгийн хайрцаг</span>
+                    <span>{giftWrapFee === 0 ? "Үнэгүй" : formatMnt(giftWrapFee)}</span>
+                  </div>
+                )}
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <span>Хүргэлт</span>
                   <span>{shippingFee === 0 ? "Үнэгүй" : formatMnt(shippingFee)}</span>
@@ -350,6 +392,9 @@ export function DemoCheckoutModal() {
                 >
                   <span>Нийт төлөх (Демо)</span>
                   <span>{formatMnt(grandTotal)}</span>
+                </div>
+                <div style={{ fontSize: "0.75rem", color: "var(--accent-brass)", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                  <Sparkles size={13} /> +{formatMnt(loyaltyPointsEarned)} DIVINE Privé оноо олгогдоно
                 </div>
               </div>
 
