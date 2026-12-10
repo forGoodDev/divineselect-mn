@@ -7,6 +7,9 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { STORE } from "@/lib/store";
 import { CATALOG_STATS } from "@/lib/catalog";
 
+const HERO_BOTANICAL_NECKLACE =
+  "https://cdn.zochil.shop/3f65f184-1e91-4b13-b374-f2cc475b9ff5.jpg";
+
 export function HeroAtelier() {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 35 });
 
@@ -15,8 +18,8 @@ export function HeroAtelier() {
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
     setTilt({
-      rx: (0.5 - py) * 7,
-      ry: (px - 0.5) * 9,
+      rx: (0.5 - py) * 5,
+      ry: (px - 0.5) * 6,
       gx: Math.round(px * 100),
       gy: Math.round(py * 100),
     });
@@ -29,27 +32,63 @@ export function HeroAtelier() {
   return (
     <section className="hero-atelier">
       <div className="container">
-        <div className="hero-grid">
-          <div>
-            <span className="eyebrow">TARA Center · 1st Floor · Ulaanbaatar</span>
-            <h1 className="hero-headline">
-              Sculptural 316L Steel,
-              <br />
-              Plated in Timeless Gold.
-            </h1>
-            <p className="hero-lead">
-              {STORE.taglineMn}. Өдөр тутмын минимал хэлбэрээс оройн хүндэтгэлийн
-              дүр төрх хүртэл ус, зэврэлтэд тэсвэртэй {CATALOG_STATS.totalProducts}{" "}
-              сонгомол гоёл чимэглэл.
-            </p>
+        <div
+          className="hero-cinema-wrap"
+          onMouseMove={handlePointerMove}
+          onMouseLeave={handlePointerLeave}
+        >
+          <div
+            className="hero-cinema-stage"
+            style={{
+              transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+            }}
+          >
+            <div className="hero-cinema-frame">
+              <Image
+                src={STORE.campaignPrimary}
+                alt="DIVINE Select алтан дуслан ээмэг — албан ёсны кампанит зураг"
+                fill
+                priority
+                sizes="(max-width: 1340px) 100vw, 1300px"
+                style={{ objectFit: "contain" }}
+              />
+            </div>
+            <div className="hero-cinema-caption">
+              <span>DIVINE Select · Sculptural Edition</span>
+              <span>316L Stainless Steel · 14K–18K Gold &amp; S925 Platinum</span>
+            </div>
+            <div
+              className="stage-glint"
+              style={{
+                background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(217, 172, 109, 0.24), transparent 54%)`,
+              }}
+            />
+          </div>
+        </div>
 
-            <div className="hero-cta-row">
-              <Link href="/catalog" className="btn btn-primary">
-                Каталог үзэх <ArrowRight size={16} />
-              </Link>
-              <Link href="/catalog?sale=1" className="btn btn-outline">
-                <Sparkles size={15} /> Эрэгтэй -20% цуглуулга
-              </Link>
+        <div className="hero-dossier">
+          <div className="hero-copy-card">
+            <div>
+              <span className="eyebrow">TARA Center · 1st Floor · Ulaanbaatar</span>
+              <h1 className="hero-headline">
+                Sculptural 316L Steel,
+                <br />
+                Plated in Timeless Gold.
+              </h1>
+              <p className="hero-lead">
+                {STORE.taglineMn}. Өдөр тутмын цэмцгэр хэлбэрээс онцгой үдшийн
+                чимэглэл хүртэл ус, харшилд тэсвэртэй {CATALOG_STATS.totalProducts}{" "}
+                сонгомол загвар.
+              </p>
+
+              <div className="hero-cta-row">
+                <Link href="/catalog" className="btn btn-primary">
+                  Каталог үзэх <ArrowRight size={16} />
+                </Link>
+                <Link href="/catalog?sale=1" className="btn btn-outline">
+                  <Sparkles size={15} /> Эрэгтэй -20% цуглуулга
+                </Link>
+              </div>
             </div>
 
             <div className="hero-metrics" aria-label="Дэлгүүрийн үзүүлэлт">
@@ -68,52 +107,41 @@ export function HeroAtelier() {
             </div>
           </div>
 
-          <div
-            className="stage-wrapper"
-            onMouseMove={handlePointerMove}
-            onMouseLeave={handlePointerLeave}
-          >
-            <div
-              className="stage-card"
-              style={{
-                transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-              }}
-            >
-              <div className="stage-photo-main">
+          <div className="hero-visual-duo">
+            <div className="hero-portrait-wide">
+              <div className="hero-wide-frame">
                 <Image
-                  src={STORE.campaignPrimary}
-                  alt="DIVINE Select Sculptural Gold Teardrop Earrings кампанит зураг"
+                  src={STORE.campaignSecondary}
+                  alt="DIVINE Select бөмбөрцөг зүүлт болон алтан ээмэг"
                   fill
                   priority
-                  sizes="(max-width: 960px) 100vw, 38vw"
-                  style={{ objectFit: "cover", objectPosition: "center top" }}
+                  sizes="(max-width: 960px) 100vw, 34vw"
+                  style={{ objectFit: "contain" }}
                 />
               </div>
-
-              <div className="stage-photo-side">
-                <div className="stage-photo-portrait">
-                  <Image
-                    src={STORE.campaignSecondary}
-                    alt="DIVINE Select алтан бүрээстэй ээмэг болон зүүлт"
-                    fill
-                    priority
-                    sizes="(max-width: 960px) 100vw, 22vw"
-                    style={{ objectFit: "cover", objectPosition: "center top" }}
-                  />
-                </div>
-                <div className="stage-caption-box">
-                  <small>Edition 2026</small>
-                  <p>14K Gold &amp; S925 Platinum Finish over 316L Surgical Steel</p>
-                </div>
+              <div className="hero-atelier-note">
+                <small>Emerald &amp; Gold House</small>
+                <p>
+                  Ус ба зэврэлтэд тэсвэртэй мэс заслын ган, толин алтан өнгөлгөө —
+                  TARA Center 1-р давхарт.
+                </p>
               </div>
-
-              <div
-                className="stage-glint"
-                style={{
-                  background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(223, 178, 116, 0.24), transparent 58%)`,
-                }}
-              />
             </div>
+
+            <Link
+              href="/products/952226"
+              className="hero-jewel-plate"
+              aria-label="Metallic Necklace 028 үзэх"
+            >
+              <Image
+                src={HERO_BOTANICAL_NECKLACE}
+                alt="DIVINE Select Metallic Necklace 028"
+                fill
+                priority
+                sizes="(max-width: 960px) 100vw, 20vw"
+                style={{ objectFit: "contain" }}
+              />
+            </Link>
           </div>
         </div>
       </div>

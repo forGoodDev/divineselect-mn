@@ -41,7 +41,7 @@ export function CollectionMatrix() {
                       alt={`${meta.mn} (${cat.name})`}
                       fill
                       sizes="(max-width: 600px) 50vw, (max-width: 1120px) 33vw, 18vw"
-                      style={{ objectFit: "contain", padding: "0.75rem" }}
+                      style={{ objectFit: "contain" }}
                     />
                   )}
                 </div>

@@ -53,7 +53,7 @@ export function ProductCard({ product }: { product: Product }) {
             alt={product.name}
             fill
             sizes="(max-width: 720px) 50vw, (max-width: 1080px) 33vw, 24vw"
-            style={{ objectFit: "contain", padding: "0.75rem" }}
+            style={{ objectFit: "contain" }}
           />
           {secondaryImg && (
             <Image
@@ -64,7 +64,6 @@ export function ProductCard({ product }: { product: Product }) {
               sizes="(max-width: 720px) 50vw, (max-width: 1080px) 33vw, 24vw"
               style={{
                 objectFit: "contain",
-                padding: "0.75rem",
                 background: "var(--bg-pedestal)",
               }}
             />

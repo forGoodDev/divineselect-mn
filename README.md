@@ -12,7 +12,7 @@ Next.js 16 App Router дээр шинээр загварчилсан **DIVINE Se
 - `app/page.tsx` — Flagship нүүр хуудас (`HeroAtelier` 3D параллакс тайз, `CollectionMatrix` 6 ангилал, онцлох загварууд, Эрэгтэй `-20%` цуглуулга, `MaterialSpecs` 316L стандарт ба TARA Center салбар)
 - `app/catalog/page.tsx` — Бүх `249` загварын бүрэн каталог (хайлт, 6 ангилал, хямдралтай/цөөн үлдэгдэлтэй/хадгалсан шүүлт, үнэ ба үлдэгдлийн эрэмбэ)
 - `app/products/[id]/page.tsx` — Статик pre-render хийгдсэн бүтээгдэхүүн бүрийн дэлгэрэнгүй хуудас (олон өнцгийн бүтэн хүрээтэй зураг, хэмжээ/өнгөний сонголт, бэлэн үлдэгдэл, материал үзүүлэлт, төстэй загварууд)
-- `context/StoreContext.tsx` — Орон нутгийн цагаар автоматаар солигдох Өдөр/Шөнийн загвар (`Architectural Pewter & Brass` / `Onyx-Graphite & Gold`) + гар удирдлага, сагс ба хадгалсан жагсаалт (`localStorage`)
+- `context/StoreContext.tsx` — Орон нутгийн цагаар автоматаар солигдох Өдөр/Шөнийн загвар (`Botanical Eucalyptus-Sage & 18K Honey-Gold` / `Midnight Emerald-Obsidian & Molten Gold`) + гар удирдлага, сагс ба хадгалсан жагсаалт (`localStorage`)
 - `components/CartDrawer.tsx` & `components/DemoCheckoutModal.tsx` — Үлдэгдэлд тулгуурласан сагс ба QPay/eBarimt **демо симуляци** захиалга
 
 ## Каталог импорт (`[1.2]`)

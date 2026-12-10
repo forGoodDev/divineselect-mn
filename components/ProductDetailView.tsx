@@ -77,7 +77,7 @@ export function ProductDetailView({
                 fill
                 priority
                 sizes="(max-width: 900px) 100vw, 52vw"
-                style={{ objectFit: "contain", padding: "1.2rem" }}
+                style={{ objectFit: "contain" }}
               />
             </div>
 
@@ -97,7 +97,7 @@ export function ProductDetailView({
                       alt={`${product.name} зураг ${idx + 1}`}
                       fill
                       sizes="140px"
-                      style={{ objectFit: "contain", padding: "0.35rem" }}
+                      style={{ objectFit: "contain" }}
                     />
                   </button>
                 ))}
