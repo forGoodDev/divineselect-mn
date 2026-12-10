@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import {
   CATALOG_STATS,
@@ -14,6 +15,18 @@ import { ProductCard } from "./ProductCard";
 
 export function HomeShowcase() {
   const [activeTab, setActiveTab] = useState<string>("featured");
+
+  const tabs = useMemo(
+    () => [
+      { id: "featured", label: "Онцлох" },
+      ...CATEGORIES.filter((c) => !c.slug.startsWith("men")).map((cat) => ({
+        id: cat.slug,
+        label: `${CATEGORY_LABELS_MN[cat.slug]?.mn ?? cat.name} (${cat.count})`,
+      })),
+      { id: "sale", label: `Эрэгтэй · -20% (${CATALOG_STATS.onSaleProducts})` },
+    ],
+    [],
+  );
 
   const items = useMemo(() => {
     if (activeTab === "featured") return getCuratedHomeSelection();
@@ -40,44 +53,45 @@ export function HomeShowcase() {
           </Link>
         </div>
 
-        <div className="chip-row" style={{ marginBottom: "1.6rem" }} role="tablist" aria-label="Ангилал сонгох">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "featured"}
-            className={`filter-chip${activeTab === "featured" ? " active" : ""}`}
-            onClick={() => setActiveTab("featured")}
-          >
-            Онцлох
-          </button>
-          {CATEGORIES.filter((c) => !c.slug.startsWith("men")).map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === cat.slug}
-              className={`filter-chip${activeTab === cat.slug ? " active" : ""}`}
-              onClick={() => setActiveTab(cat.slug)}
-            >
-              {CATEGORY_LABELS_MN[cat.slug]?.mn ?? cat.name} ({cat.count})
-            </button>
-          ))}
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "sale"}
-            className={`filter-chip${activeTab === "sale" ? " active" : ""}`}
-            onClick={() => setActiveTab("sale")}
-          >
-            Эрэгтэй · -20% ({CATALOG_STATS.onSaleProducts})
-          </button>
+        <div className="morph-tab-row" role="tablist" aria-label="Ангилал сонгох">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={`morph-tab-btn${isActive ? " active" : ""}`}
+                onClick={() => setActiveTab(tab.id)}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="showcase-active-pill"
+                    className="morph-tab-pill"
+                    transition={{ type: "spring", stiffness: 360, damping: 32 }}
+                  />
+                )}
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="product-grid">
-          {items.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            className="product-grid"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {items.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );

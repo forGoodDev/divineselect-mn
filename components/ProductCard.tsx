@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { Eye, Heart, Plus } from "lucide-react";
 import type { Product } from "@/lib/catalog";
 import {
@@ -22,7 +23,14 @@ export function ProductCard({ product }: { product: Product }) {
   const secondaryImg = product.images[1];
 
   return (
-    <article className="product-card">
+    <motion.article
+      className="product-card"
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      whileHover={{ y: -6 }}
+      transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className="product-media">
         <div className="product-badges">
           <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
@@ -114,6 +122,6 @@ export function ProductCard({ product }: { product: Product }) {
           </button>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }

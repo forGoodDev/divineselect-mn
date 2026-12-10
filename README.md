@@ -9,10 +9,8 @@ Next.js 16 App Router дээр шинээр загварчилсан **DIVINE Se
 - **Сошиал:** [Facebook](https://www.facebook.com/divineselect) · [Instagram](https://www.instagram.com/divineselect.mn/)
 
 ## Архитектур ба хуудасны бүтэц (`[1.1]`)
-- `app/page.tsx` — Flagship нүүр хуудас (`HeroAtelier` бүтэн өргөн 3D кампанит тайз + шууд худалдан авах hotspot, `CollectionMatrix` 6 ангилал, `HomeShowcase` шуурхай шүүлт + Quick-View, `LookbookSetBuilder` `-15%` иж бүрдэл угсрагч, `StylistQuiz` 30 секундын хувийн стилист, `PriveClubSection` VIP бүртгэл, `MaterialSpecs`)
-- `app/catalog/page.tsx` — Бүх `249` загварын бүрэн каталог (хайлт, 6 ангилал, хямдралтай/цөөн үлдэгдэлтэй/хадгалсан шүүлт, үнэ ба үлдэгдлийн эрэмбэ)
-- `app/products/[id]/page.tsx` — Статик pre-render хийгдсэн бүтээгдэхүүн бүрийн дэлгэрэнгүй хуудас (олон өнцгийн бүтэн хүрээтэй зураг, хэмжээ/өнгөний сонголт, бэлэн үлдэгдэл, 5% оноо, TARA Center зүүж үзэх цаг авах)
-- `context/StoreContext.tsx` — Орон нутгийн цагаар автоматаар солигдох Өдөр/Шөнийн загвар (`Warm Cashmere-Travertine & 18K Gold` / `Velvet Noir Obsidian & Gold`) + 2+ загвар `-10%` / 3+ багц `-15%` автомат хөнгөлөлт, 5% оноо, бэлгийн хилэн хайрцаг, сагс ба хадгалсан жагсаалт
+- `app/page.tsx` — Flagship нүүр хуудас (`HeroAtelier` 60fps шингэн алтан гэрлийн caustics canvas + 3D параллакс тайз + shoppable hotspot + 3 orbital карт, `KineticMarquee`, `AtelierRunway` чирж эргүүлдэг 3D coverflow тайз, `CollectionMatrix` 6 ангилал, `HomeShowcase` `layoutId` морфинг таб + Quick-View, `LookbookSetBuilder` `-15%` иж бүрдэл, `StylistQuiz` 30 секундын стилист, `PriveClubSection` VIP урилга, `MaterialSpecs` интерактив металл өнгөлгөөний харьцуулалт)
+- `context/StoreContext.tsx` — Орон нутгийн цагаар автоматаар солигдох Өдөр/Шөнийн загвар (`Satin Quartz-Lilac, Imperial Plum & Liquid 24K Gold` / `Midnight Velvet-Plum Obsidian & Liquid Gold`) + `<MotionConfig reducedMotion="user">`, 2+ загвар `-10%` / 3+ багц `-15%` автомат хөнгөлөлт, 5% оноо, бэлгийн хилэн хайрцаг, сагс ба хадгалсан жагсаалт
 - `components/CartDrawer.tsx`, `components/QuickViewModal.tsx`, `components/AtelierConcierge.tsx`, `components/DemoCheckoutModal.tsx` — Шаталсан урамшуулалтай сагс (үнэгүй хүргэлт + бэлгийн хайрцаг + нэмэлт санал), хөвөгч зөвлөх/цаг захиалга/хэмжээний хөтөч болон QPay/eBarimt **демо симуляци** захиалга
 
 ## Каталог импорт (`[1.2]`)

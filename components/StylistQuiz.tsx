@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { RotateCcw, Sparkles } from "lucide-react";
 import { PRODUCTS, type Product } from "@/lib/catalog";
 import { getEffectivePrice } from "@/lib/store";
@@ -95,7 +96,15 @@ export function StylistQuiz() {
         </div>
 
         <div className="stylist-box">
-          {step === 1 && (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={step}
+              initial={{ opacity: 0, x: 18 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -16 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {step === 1 && (
             <div>
               <small style={{ letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--accent-brass-bright)" }}>
                 Алхам 1 / 3
@@ -272,6 +281,8 @@ export function StylistQuiz() {
               </div>
             </div>
           )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </section>

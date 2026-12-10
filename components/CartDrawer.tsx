@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import { Gift, Minus, Plus, ShoppingBag, Sparkles, Trash2, X } from "lucide-react";
 import {
   FREE_GIFT_BOX_THRESHOLD,
@@ -41,8 +42,6 @@ export function CartDrawer() {
     );
   }, [cart]);
 
-  if (!cartOpen) return null;
-
   const netSubtotal = Math.max(0, cartSubtotal - bundleDiscount);
   const remainingForFreeShip = Math.max(0, STORE.freeDeliveryThreshold - netSubtotal);
   const remainingForGiftBox = Math.max(0, FREE_GIFT_BOX_THRESHOLD - netSubtotal);
@@ -54,16 +53,28 @@ export function CartDrawer() {
   const grandTotal = netSubtotal + shippingFee + giftWrapFee;
 
   return (
-    <div
-      className="overlay-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Худалдан авалтын сагс"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) setCartOpen(false);
-      }}
-    >
-      <div className="drawer-panel">
+    <AnimatePresence>
+      {cartOpen && (
+        <motion.div
+          className="overlay-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Худалдан авалтын сагс"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.22 }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCartOpen(false);
+          }}
+        >
+          <motion.div
+            className="drawer-panel"
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", stiffness: 320, damping: 34 }}
+          >
         <div
           style={{
             display: "flex",
@@ -389,7 +400,9 @@ export function CartDrawer() {
             </button>
           </div>
         )}
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

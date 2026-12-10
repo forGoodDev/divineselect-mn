@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ShoppingBag, Sparkles, X } from "lucide-react";
 import { parseSpecLines, type Product } from "@/lib/catalog";
 import { formatMnt, getEffectivePrice, getStockBadge } from "@/lib/store";
@@ -172,25 +173,38 @@ function QuickViewContent({
 
 export function QuickViewModal() {
   const { quickViewProduct, setQuickViewProduct } = useStore();
-  if (!quickViewProduct) return null;
 
   return (
-    <div
-      className="overlay-backdrop centered"
-      role="dialog"
-      aria-modal="true"
-      aria-label={quickViewProduct.name}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) setQuickViewProduct(null);
-      }}
-    >
-      <div className="modal-panel">
-        <QuickViewContent
-          key={quickViewProduct.id}
-          product={quickViewProduct}
-          onClose={() => setQuickViewProduct(null)}
-        />
-      </div>
-    </div>
+    <AnimatePresence>
+      {quickViewProduct && (
+        <motion.div
+          className="overlay-backdrop centered"
+          role="dialog"
+          aria-modal="true"
+          aria-label={quickViewProduct.name}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setQuickViewProduct(null);
+          }}
+        >
+          <motion.div
+            className="modal-panel"
+            initial={{ opacity: 0, scale: 0.94, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 12 }}
+            transition={{ type: "spring", stiffness: 320, damping: 30 }}
+          >
+            <QuickViewContent
+              key={quickViewProduct.id}
+              product={quickViewProduct}
+              onClose={() => setQuickViewProduct(null)}
+            />
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

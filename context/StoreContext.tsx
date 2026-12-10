@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { MotionConfig } from "framer-motion";
 import type { Product } from "@/lib/catalog";
 import { getEffectivePrice } from "@/lib/store";
 
@@ -332,7 +333,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+  return (
+    <MotionConfig reducedMotion="user">
+      <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
+    </MotionConfig>
+  );
 }
 
 export function useStore(): StoreContextValue {

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
 import { Calendar, CheckCircle2, MessageCircle, Ruler, Send, X } from "lucide-react";
 import { STORE } from "@/lib/store";
 import { useStore } from "@/context/StoreContext";
@@ -77,8 +78,17 @@ export function AtelierConcierge() {
 
   return (
     <>
-      {conciergeOpen && (
-        <div className="concierge-panel" role="dialog" aria-label="DIVINE Select зөвлөх">
+      <AnimatePresence>
+        {conciergeOpen && (
+          <motion.div
+            className="concierge-panel"
+            role="dialog"
+            aria-label="DIVINE Select зөвлөх"
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 340, damping: 28 }}
+          >
           <div
             style={{
               display: "flex",
@@ -369,12 +379,15 @@ export function AtelierConcierge() {
               </div>
             </div>
           )}
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      <button
+      <motion.button
         type="button"
         className="concierge-fab"
+        whileHover={{ scale: 1.05, y: -2 }}
+        whileTap={{ scale: 0.96 }}
         onClick={() => setConciergeOpen(!conciergeOpen)}
         aria-label="DIVINE Select зөвлөх нээх"
       >
@@ -388,7 +401,7 @@ export function AtelierConcierge() {
           />
         </span>
         <span>{conciergeOpen ? "Хаах" : "Зөвлөх"}</span>
-      </button>
+      </motion.button>
     </>
   );
 }

@@ -8,6 +8,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { DemoCheckoutModal } from "@/components/DemoCheckoutModal";
 import { QuickViewModal } from "@/components/QuickViewModal";
 import { AtelierConcierge } from "@/components/AtelierConcierge";
+import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 import { STORE } from "@/lib/store";
 import "./globals.css";
 
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <StoreProvider>
+          <ScrollProgressBar />
           <BrandHeader />
           <main>{children}</main>
           <BrandFooter />

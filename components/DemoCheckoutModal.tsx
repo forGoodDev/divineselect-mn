@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, QrCode, Receipt, Sparkles, Store, Truck, X } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { formatMnt, STORE } from "@/lib/store";
@@ -46,8 +47,6 @@ export function DemoCheckoutModal() {
   const [orgReg, setOrgReg] = useState("");
   const [receipt, setReceipt] = useState<DemoReceipt | null>(null);
 
-  if (!checkoutOpen) return null;
-
   const netSubtotal = Math.max(0, cartSubtotal - bundleDiscount);
   const shippingFee =
     fulfillment === "pickup" || netSubtotal >= STORE.freeDeliveryThreshold
@@ -86,16 +85,28 @@ export function DemoCheckoutModal() {
   };
 
   return (
-    <div
-      className="overlay-backdrop centered"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Туршилтын захиалга (Демо)"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) handleClose();
-      }}
-    >
-      <div className="modal-panel">
+    <AnimatePresence>
+      {checkoutOpen && (
+        <motion.div
+          className="overlay-backdrop centered"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Туршилтын захиалга (Демо)"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) handleClose();
+          }}
+        >
+          <motion.div
+            className="modal-panel"
+            initial={{ opacity: 0, scale: 0.94, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 12 }}
+            transition={{ type: "spring", stiffness: 320, damping: 30 }}
+          >
         <div
           style={{
             display: "flex",
@@ -404,7 +415,9 @@ export function DemoCheckoutModal() {
             </form>
           )}
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
